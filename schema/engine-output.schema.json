@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://netsentry.local/schema/engine-output.schema.json",
+  "title": "NetSentryEngineOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "engineVersion",
+    "rulesVersion",
+    "configUsed",
+    "captureInfo",
+    "packetStats",
+    "protocolStats",
+    "flows",
+    "flowsTruncated",
+    "applications",
+    "timeSeries",
+    "ruleResults",
+    "alerts",
+    "errors",
+    "unsupportedFeatures"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "engineVersion": { "type": "string" },
+    "rulesVersion": { "type": "string" },
+    "configUsed": {
+      "type": "object",
+      "required": ["enabled", "maxAlerts", "maxEvidencePackets", "outOfOrderToleranceMs"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "maxAlerts": { "type": "integer", "minimum": 0 },
+        "maxEvidencePackets": { "type": "integer", "minimum": 1 },
+        "outOfOrderToleranceMs": { "type": "integer", "minimum": 0 },
+        "internalCidrs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "captureInfo": {
+      "type": "object",
+      "required": ["inputFile", "linkType", "snaplen", "firstPacketUs", "lastPacketUs", "lateEvents", "evictedEvents"],
+      "properties": {
+        "inputFile": { "type": "string" },
+        "linkType": { "type": "integer", "minimum": 0 },
+        "snaplen": { "type": "integer", "minimum": 0 },
+        "firstPacketUs": { "type": ["integer", "null"] },
+        "lastPacketUs": { "type": ["integer", "null"] },
+        "lateEvents": { "type": "integer", "minimum": 0 },
+        "evictedEvents": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "packetStats": {
+      "type": "object",
+      "required": ["totalPackets", "totalBytes", "tcpPackets", "udpPackets", "forwardedPackets", "droppedPackets"],
+      "properties": {
+        "totalPackets": { "type": "integer", "minimum": 0 },
+        "totalBytes": { "type": "integer", "minimum": 0 },
+        "tcpPackets": { "type": "integer", "minimum": 0 },
+        "udpPackets": { "type": "integer", "minimum": 0 },
+        "forwardedPackets": { "type": "integer", "minimum": 0 },
+        "droppedPackets": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "protocolStats": {
+      "type": "object",
+      "required": ["tcp", "udp", "other"],
+      "properties": {
+        "tcp": { "type": "integer", "minimum": 0 },
+        "udp": { "type": "integer", "minimum": 0 },
+        "other": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["flowId", "srcIp", "dstIp", "srcPort", "dstPort", "protocol", "packets", "bytes", "bytesUp", "bytesDown", "application", "domain"],
+        "properties": {
+          "flowId": { "type": "integer", "minimum": 1 },
+          "srcIp": { "type": "string" },
+          "dstIp": { "type": "string" },
+          "srcPort": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "dstPort": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "protocol": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "packets": { "type": "integer", "minimum": 0 },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "bytesUp": { "type": ["integer", "null"] },
+          "bytesDown": { "type": ["integer", "null"] },
+          "application": { "type": "string" },
+          "domain": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "flowsTruncated": { "type": ["boolean", "null"] },
+    "applications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "count"],
+        "properties": {
+          "name": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "timeSeries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bucketStartUs", "packets", "bytes"],
+        "properties": {
+          "bucketStartUs": { "type": "integer" },
+          "packets": { "type": "integer", "minimum": 0 },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "ruleResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "status", "reason", "evaluatedEvents", "alertsGenerated"],
+        "properties": {
+          "type": { "type": "string" },
+          "status": { "type": "string", "enum": ["EVALUATED", "INSUFFICIENT_DATA", "DISABLED", "UNAVAILABLE"] },
+          "reason": { "type": "string" },
+          "evaluatedEvents": { "type": "integer", "minimum": 0 },
+          "alertsGenerated": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "alertId", "fingerprint", "type", "severity", "ruleName",
+          "timestampUs", "windowStartUs", "windowEndUs", "srcIp", "dstIp",
+          "threshold", "observedValue", "confidence", "explanation",
+          "wiresharkFilter", "allowlisted", "allowlistEntry", "detectionSource",
+          "evidence"
+        ],
+        "properties": {
+          "alertId": { "type": "string" },
+          "fingerprint": { "type": "string" },
+          "type": { "type": "string" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "ruleName": { "type": "string" },
+          "timestampUs": { "type": "integer" },
+          "windowStartUs": { "type": "integer" },
+          "windowEndUs": { "type": "integer" },
+          "srcIp": { "type": ["string", "null"] },
+          "dstIp": { "type": ["string", "null"] },
+          "threshold": { "type": "number" },
+          "observedValue": { "type": "number" },
+          "confidence": { "type": ["number", "null"] },
+          "explanation": { "type": "string" },
+          "wiresharkFilter": { "type": "string" },
+          "allowlisted": { "type": "boolean" },
+          "allowlistEntry": { "type": ["string", "null"] },
+          "detectionSource": { "type": "string" },
+          "evidence": {
+            "type": "object",
+            "required": ["summary", "totalRelatedFlows", "totalRelatedPackets", "evidenceTruncated", "sampleFrameNumbers"],
+            "properties": {
+              "summary": { "type": "string" },
+              "totalRelatedFlows": { "type": "integer", "minimum": 0 },
+              "totalRelatedPackets": { "type": "integer", "minimum": 0 },
+              "evidenceTruncated": { "type": "boolean" },
+              "sampleFrameNumbers": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        }
+      }
+    },
+    "errors": { "type": "array", "items": { "type": "string" } },
+    "unsupportedFeatures": { "type": "array", "items": { "type": "string" } }
+  }
+}
