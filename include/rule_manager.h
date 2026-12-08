@@ -91,6 +91,9 @@ public:
     // Check if a packet/connection should be blocked based on all rules
     // Returns the reason if blocked, nullopt if allowed
     struct BlockReason {
+#ifdef DOMAIN
+#undef DOMAIN
+#endif
         enum Type { IP, APP, DOMAIN, PORT } type;
         std::string detail;
     };

@@ -41,6 +41,10 @@ bool PcapReader::open(const std::string& filename) {
         global_header_.version_minor = maybeSwap16(global_header_.version_minor);
         global_header_.snaplen = maybeSwap32(global_header_.snaplen);
         global_header_.network = maybeSwap32(global_header_.network);
+    } else if (global_header_.magic_number == 0x0a0d0d0a) {
+        std::cerr << "Error: PCAPNG format is not supported; please convert to classic PCAP" << std::endl;
+        close();
+        return false;
     } else {
         std::cerr << "Error: Invalid PCAP magic number: 0x" 
                   << std::hex << global_header_.magic_number << std::dec << std::endl;

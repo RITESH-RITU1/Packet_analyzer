@@ -16,7 +16,7 @@ LoadBalancer::LoadBalancer(int lb_id,
       num_fps_(fp_queues.size()),
       input_queue_(10000),
       fp_queues_(std::move(fp_queues)),
-      per_fp_counts_(fp_queues.size()) {
+      per_fp_counts_(num_fps_) {
 }
 
 LoadBalancer::~LoadBalancer() {
@@ -69,10 +69,13 @@ void LoadBalancer::run() {
 }
 
 int LoadBalancer::selectFP(const FiveTuple& tuple) {
-    // Hash the five-tuple and map to one of our FPs
+    // Mix the hash independently of LB selection so all FPs under an LB are reachable
     FiveTupleHash hasher;
-    size_t hash = hasher(tuple);
-    return hash % num_fps_;
+    uint64_t h = static_cast<uint64_t>(hasher(tuple));
+    h ^= (h >> 17);
+    h *= 0xbf58476d1ce4e5b9ULL;
+    h ^= (h >> 31);
+    return static_cast<int>(h % static_cast<uint64_t>(num_fps_));
 }
 
 LoadBalancer::LBStats LoadBalancer::getStats() const {
