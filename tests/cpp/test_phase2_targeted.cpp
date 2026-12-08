@@ -192,6 +192,13 @@ void testSyntheticEvidenceFramesValid() {
                 assert(frames[fn].src_ip == formatIPv4Host(*al.src_ip));
             }
         }
+        if (al.type == DetectionType::DNS_ANOMALY) {
+            assert(static_cast<double>(al.evidence.sample_frame_numbers.size()) == al.observed_value);
+        } else if (al.type == DetectionType::BEACONING) {
+            assert(al.evidence.sample_frame_numbers.size() >= 6);
+        } else if (al.type == DetectionType::PORT_SCAN) {
+            assert(al.evidence.total_related_packets == static_cast<size_t>(al.observed_value));
+        }
     }
     std::cout << "[PASS] testSyntheticEvidenceFramesValid\n";
 }
