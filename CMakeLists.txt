@@ -5,6 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
+if(ENABLE_TSAN)
+    add_compile_options(-fsanitize=thread -g -O1)
+    add_link_options(-fsanitize=thread)
+endif()
+
 find_package(Threads REQUIRED)
 
 # Include directories
@@ -116,3 +122,22 @@ add_executable(test_json_exporter
     src/detection_config.cpp
 )
 add_test(NAME json_exporter_tests COMMAND test_json_exporter)
+
+add_executable(test_phase4_concurrency
+    tests/cpp/test_phase4_concurrency.cpp
+    src/dpi_engine.cpp
+    src/load_balancer.cpp
+    src/fast_path.cpp
+    src/connection_tracker.cpp
+    src/rule_manager.cpp
+    src/sni_extractor.cpp
+    src/types.cpp
+    src/pcap_reader.cpp
+    src/packet_parser.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
+    src/json_exporter.cpp
+)
+target_link_libraries(test_phase4_concurrency PRIVATE Threads::Threads)
+target_compile_definitions(test_phase4_concurrency PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
+add_test(NAME phase4_concurrency_tests COMMAND test_phase4_concurrency)

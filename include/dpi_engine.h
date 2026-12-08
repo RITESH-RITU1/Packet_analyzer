@@ -134,6 +134,14 @@ public:
 
     void addConfig(const Config&) {}
     const NetSentry::DetectionSummary& getDetectionSummary() const { return detection_summary_; }
+    std::vector<uint64_t> getWorkerPacketCounts() const {
+        std::vector<uint64_t> counts;
+        if (!fp_manager_) return counts;
+        for (int i = 0; i < fp_manager_->getNumFPs(); ++i) {
+            counts.push_back(fp_manager_->getFP(i).getStats().packets_processed);
+        }
+        return counts;
+    }
 
 private:
     Config config_;

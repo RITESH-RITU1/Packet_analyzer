@@ -92,6 +92,7 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> block_domains;
     std::string rules_file;
     std::string json_out_file;
+    std::string bench_out_file;
     
     for (int i = 3; i < argc; i++) {
         std::string arg = argv[i];
@@ -106,6 +107,23 @@ int main(int argc, char* argv[]) {
             rules_file = argv[++i];
         } else if (arg == "--json-out" && i + 1 < argc) {
             json_out_file = argv[++i];
+        } else if (arg == "--bench-out" && i + 1 < argc) {
+            bench_out_file = argv[++i];
+        } else if (arg == "--workers" && i + 1 < argc) {
+            std::string w_str = argv[++i];
+            try {
+                size_t idx = 0;
+                long w = std::stol(w_str, &idx, 10);
+                if (idx != w_str.size() || w < 1 || w > 64) {
+                    std::cerr << "Error: --workers must be an integer in [1, 64]\n";
+                    return 1;
+                }
+                config.num_load_balancers = 1;
+                config.fps_per_lb = static_cast<int>(w);
+            } catch (...) {
+                std::cerr << "Error: --workers must be an integer in [1, 64]\n";
+                return 1;
+            }
         } else if (arg == "--config" && i + 1 < argc) {
             std::vector<std::string> cfg_warnings;
             std::string cfg_err;
@@ -179,6 +197,19 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         std::cout << "JSON report written to: " << json_out_file << "\n";
+    }
+
+    if (!bench_out_file.empty()) {
+        auto wcounts = engine.getWorkerPacketCounts();
+        std::ofstream bf(bench_out_file);
+        if (bf.is_open()) {
+            bf << "{\n  \"workers\": " << wcounts.size() << ",\n  \"workerPacketCounts\": [";
+            for (size_t k = 0; k < wcounts.size(); ++k) {
+                if (k > 0) bf << ", ";
+                bf << wcounts[k];
+            }
+            bf << "]\n}\n";
+        }
     }
     
     std::cout << "\nProcessing complete!\n";
