@@ -12,7 +12,7 @@ namespace DPI {
 // ============================================================================
 
 DPIEngine::DPIEngine(const Config& config)
-    : config_(config), output_queue_(10000) {
+    : config_(config), output_queue_(10000), detection_engine_(config.detection_config) {
     
     std::cout << "\n";
     std::cout << "╔══════════════════════════════════════════════════════════════╗\n";
@@ -164,6 +164,9 @@ bool DPIEngine::processFile(const std::string& input_file,
     std::cout << generateReport();
     std::cout << fp_manager_->generateClassificationReport();
     
+    detection_summary_ = detection_engine_.finalize();
+    NetSentry::DetectionEngine::printReport(detection_summary_);
+    
     return true;
 }
 
@@ -184,7 +187,9 @@ void DPIEngine::readerThreadFunc(const std::string& input_file) {
     
     std::cout << "[Reader] Starting packet processing...\n";
     
+    uint64_t frame_number = 0;
     while (reader.readNextPacket(raw)) {
+        frame_number++;
         // Parse the packet
         if (!PacketAnalyzer::PacketParser::parse(raw, parsed)) {
             continue;  // Skip unparseable packets
@@ -197,6 +202,47 @@ void DPIEngine::readerThreadFunc(const std::string& input_file) {
         
         // Create packet job
         PacketJob job = createPacketJob(raw, parsed, packet_id++);
+
+        // Emit lightweight immutable DetectionEvent for deterministic central detection
+        {
+            NetSentry::DetectionEvent dev;
+            dev.frame_number = frame_number;
+            dev.timestamp_us = static_cast<int64_t>(raw.header.ts_sec) * 1000000LL +
+                               static_cast<int64_t>(raw.header.ts_usec);
+            NetSentry::parseIPv4Host(parsed.src_ip, dev.src_ip);
+            NetSentry::parseIPv4Host(parsed.dest_ip, dev.dst_ip);
+            dev.src_port = job.tuple.src_port;
+            dev.dst_port = job.tuple.dst_port;
+            dev.protocol = job.tuple.protocol;
+            dev.tcp_flags = parsed.tcp_flags;
+            dev.packet_bytes = static_cast<uint32_t>(raw.data.size());
+            dev.payload_bytes = static_cast<uint32_t>(job.payload_length);
+            if (parsed.has_tcp) {
+                dev.is_tcp_syn = (parsed.tcp_flags & 0x02) != 0;
+                dev.is_tcp_ack = (parsed.tcp_flags & 0x10) != 0;
+                dev.is_tcp_rst = (parsed.tcp_flags & 0x04) != 0;
+                dev.is_tcp_fin = (parsed.tcp_flags & 0x01) != 0;
+            }
+            if (parsed.has_udp && (dev.src_port == 53 || dev.dst_port == 53) &&
+                job.payload_length > 0 && job.payload_offset < raw.data.size()) {
+                size_t avail = raw.data.size() - job.payload_offset;
+                size_t len = std::min(avail, job.payload_length);
+                auto dmsg = DNSExtractor::parseMessage(raw.data.data() + job.payload_offset, len);
+                dev.dns.is_dns = true;
+                dev.dns.malformed = !dmsg.valid;
+                if (dmsg.valid) {
+                    dev.dns.is_response = dmsg.is_response;
+                    dev.dns.tx_id = dmsg.tx_id;
+                    dev.dns.rcode = dmsg.rcode;
+                    dev.dns.truncated = dmsg.truncated;
+                    dev.dns.qtype = dmsg.qtype;
+                    dev.dns.qname = std::move(dmsg.qname);
+                    dev.dns.a_records = std::move(dmsg.a_records);
+                    dev.dns.min_ttl = dmsg.min_ttl;
+                }
+            }
+            detection_engine_.addEvent(std::move(dev));
+        }
         
         // Update global stats
         stats_.total_packets++;

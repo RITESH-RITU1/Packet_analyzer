@@ -96,6 +96,18 @@ public:
 // ============================================================================
 // DNS Query Extractor (to correlate domain names)
 // ============================================================================
+struct DnsMessage {
+    bool valid = false;
+    bool is_response = false;
+    uint16_t tx_id = 0;
+    uint8_t rcode = 0;
+    bool truncated = false;
+    uint16_t qtype = 0;
+    std::string qname;
+    std::vector<uint32_t> a_records; // Host byte order IPv4
+    uint32_t min_ttl = 0;
+};
+
 class DNSExtractor {
 public:
     // Extract queried domain from DNS request
@@ -103,6 +115,9 @@ public:
     
     // Check if this is a DNS query (not response)
     static bool isDNSQuery(const uint8_t* payload, size_t length);
+
+    // Bounded DNS message parser (queries & responses, compression-loop safe)
+    static DnsMessage parseMessage(const uint8_t* payload, size_t length);
 };
 
 } // namespace DPI

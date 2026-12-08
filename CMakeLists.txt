@@ -29,6 +29,8 @@ add_executable(dpi_engine
     src/types.cpp
     src/pcap_reader.cpp
     src/packet_parser.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
 )
 target_link_libraries(dpi_engine PRIVATE Threads::Threads)
 
@@ -45,7 +47,42 @@ add_executable(test_phase1
     src/types.cpp
     src/pcap_reader.cpp
     src/packet_parser.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
 )
 target_link_libraries(test_phase1 PRIVATE Threads::Threads)
 target_compile_definitions(test_phase1 PRIVATE TEST_PCAP_PATH="${CMAKE_SOURCE_DIR}/test_dpi.pcap")
 add_test(NAME phase1_tests COMMAND test_phase1)
+
+add_executable(test_detection_rules
+    tests/cpp/test_detection_rules.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
+    src/sni_extractor.cpp
+)
+add_test(NAME detection_rules_tests COMMAND test_detection_rules)
+
+add_executable(test_detection_config_and_time
+    tests/cpp/test_detection_config_and_time.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
+)
+add_test(NAME detection_config_and_time_tests COMMAND test_detection_config_and_time)
+
+add_executable(test_detection_integration
+    tests/cpp/test_detection_integration.cpp
+    src/dpi_engine.cpp
+    src/load_balancer.cpp
+    src/fast_path.cpp
+    src/connection_tracker.cpp
+    src/rule_manager.cpp
+    src/sni_extractor.cpp
+    src/types.cpp
+    src/pcap_reader.cpp
+    src/packet_parser.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
+)
+target_link_libraries(test_detection_integration PRIVATE Threads::Threads)
+target_compile_definitions(test_detection_integration PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
+add_test(NAME detection_integration_tests COMMAND test_detection_integration)

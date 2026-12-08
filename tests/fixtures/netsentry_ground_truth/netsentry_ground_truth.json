@@ -1,0 +1,52 @@
+{
+  "dataset_version": "1.0.0",
+  "generator_version": "1.0.0",
+  "seed": 42,
+  "total_packet_count": 201,
+  "expected_detections": [
+    {
+      "scenario": "C",
+      "type": "PORT_SCAN",
+      "src_ip": "10.0.0.50",
+      "allowlisted": false
+    },
+    {
+      "scenario": "D",
+      "type": "BEACONING",
+      "src_ip": "10.0.0.60",
+      "dst_ip": "198.51.100.42"
+    },
+    {
+      "scenario": "E",
+      "type": "DNS_ANOMALY",
+      "src_ip": "10.0.0.70"
+    }
+  ],
+  "benign_scenarios": [
+    {
+      "scenario": "A",
+      "description": "Normal browsing-like TCP",
+      "expected_outcome": "EXPECT_NO_ALERT"
+    },
+    {
+      "scenario": "B",
+      "description": "Normal DNS",
+      "expected_outcome": "EXPECT_NO_ALERT"
+    },
+    {
+      "scenario": "F",
+      "description": "Benign small connection burst",
+      "expected_outcome": "EXPECT_NO_ALERT"
+    },
+    {
+      "scenario": "G",
+      "description": "Legitimate periodic NTP-like",
+      "expected_outcome": "KNOWN_LIMITATION"
+    },
+    {
+      "scenario": "H",
+      "description": "Authorised scanner (when allowlisted)",
+      "expected_outcome": "EXPECT_ALERT_ANNOTATED"
+    }
+  ]
+}

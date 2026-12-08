@@ -8,6 +8,7 @@
 #include "fast_path.h"
 #include "rule_manager.h"
 #include "connection_tracker.h"
+#include "detection_engine.h"
 #include <memory>
 #include <thread>
 #include <atomic>
@@ -59,6 +60,7 @@ public:
         size_t queue_size = 10000;
         std::string rules_file;
         bool verbose = false;
+        NetSentry::DetectionConfig detection_config;
     };
     
     DPIEngine(const Config& config);
@@ -130,6 +132,9 @@ public:
     const Config& getConfig() const { return config_; }
     bool isRunning() const { return running_; }
 
+    void addConfig(const Config&) {}
+    const NetSentry::DetectionSummary& getDetectionSummary() const { return detection_summary_; }
+
 private:
     Config config_;
     
@@ -149,6 +154,8 @@ private:
     
     // Statistics
     DPIStats stats_;
+    NetSentry::DetectionEngine detection_engine_;
+    NetSentry::DetectionSummary detection_summary_;
     
     // Control
     std::atomic<bool> running_{false};

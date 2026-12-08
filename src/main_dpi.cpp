@@ -102,6 +102,16 @@ int main(int argc, char* argv[]) {
             block_domains.push_back(argv[++i]);
         } else if (arg == "--rules" && i + 1 < argc) {
             rules_file = argv[++i];
+        } else if (arg == "--config" && i + 1 < argc) {
+            std::vector<std::string> cfg_warnings;
+            std::string cfg_err;
+            if (!config.detection_config.loadFromFile(argv[++i], cfg_warnings, cfg_err)) {
+                std::cerr << "Error loading detection config: " << cfg_err << "\n";
+                return 1;
+            }
+            for (const auto& w : cfg_warnings) {
+                std::cerr << "Config warning: " << w << "\n";
+            }
         } else if (arg == "--lbs" && i + 1 < argc) {
             config.num_load_balancers = std::stoi(argv[++i]);
         } else if (arg == "--fps" && i + 1 < argc) {

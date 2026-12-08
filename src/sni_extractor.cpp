@@ -256,6 +256,113 @@ std::optional<std::string> DNSExtractor::extractQuery(const uint8_t* payload, si
     return domain.empty() ? std::nullopt : std::optional<std::string>(domain);
 }
 
+namespace {
+
+bool readDnsNameBounded(const uint8_t* data, size_t len, size_t& offset, std::string& out_name) {
+    out_name.clear();
+    size_t pos = offset;
+    size_t jumped_from = 0;
+    bool jumped = false;
+    int jumps = 0;
+    constexpr int kMaxJumps = 10;
+    constexpr size_t kMaxNameLen = 255;
+
+    while (pos < len) {
+        uint8_t label_len = data[pos];
+        if (label_len == 0) {
+            if (!jumped) offset = pos + 1;
+            else offset = jumped_from;
+            return !out_name.empty() || true;
+        }
+        if ((label_len & 0xC0) == 0xC0) {
+            if (pos + 1 >= len) return false;
+            if (++jumps > kMaxJumps) return false; // Compression loop protection
+            uint16_t ptr = (static_cast<uint16_t>(label_len & 0x3F) << 8) | data[pos + 1];
+            if (ptr >= len) return false; // Out-of-bounds pointer
+            if (!jumped) {
+                jumped_from = pos + 2;
+                jumped = true;
+            }
+            pos = ptr;
+            continue;
+        }
+        if (label_len > 63) return false; // Invalid label
+        pos++;
+        if (pos + label_len > len) return false;
+        if (out_name.size() + (out_name.empty() ? 0 : 1) + label_len > kMaxNameLen) return false;
+        if (!out_name.empty()) out_name.push_back('.');
+        out_name.append(reinterpret_cast<const char*>(data + pos), label_len);
+        pos += label_len;
+    }
+    return false;
+}
+
+} // namespace
+
+DnsMessage DNSExtractor::parseMessage(const uint8_t* payload, size_t length) {
+    DnsMessage msg;
+    if (!payload || length < 12) return msg;
+
+    msg.tx_id = (static_cast<uint16_t>(payload[0]) << 8) | payload[1];
+    uint8_t flags1 = payload[2];
+    uint8_t flags2 = payload[3];
+    msg.is_response = (flags1 & 0x80) != 0;
+    msg.truncated = (flags1 & 0x02) != 0;
+    msg.rcode = flags2 & 0x0F;
+
+    uint16_t qdcount = (static_cast<uint16_t>(payload[4]) << 8) | payload[5];
+    uint16_t ancount = (static_cast<uint16_t>(payload[6]) << 8) | payload[7];
+
+    size_t offset = 12;
+    if (qdcount > 0) {
+        if (!readDnsNameBounded(payload, length, offset, msg.qname)) {
+            return msg; // valid = false
+        }
+        if (offset + 4 > length) return msg;
+        msg.qtype = (static_cast<uint16_t>(payload[offset]) << 8) | payload[offset + 1];
+        offset += 4; // qtype + qclass
+    }
+
+    // Skip remaining questions if any (bounded)
+    for (uint16_t q = 1; q < qdcount && offset < length; ++q) {
+        std::string tmp;
+        if (!readDnsNameBounded(payload, length, offset, tmp)) return msg;
+        if (offset + 4 > length) return msg;
+        offset += 4;
+    }
+
+    // Parse answers for A records and TTL
+    bool first_ttl = true;
+    for (uint16_t a = 0; a < ancount && offset < length; ++a) {
+        std::string aname;
+        if (!readDnsNameBounded(payload, length, offset, aname)) break;
+        if (offset + 10 > length) break;
+        uint16_t rtype = (static_cast<uint16_t>(payload[offset]) << 8) | payload[offset + 1];
+        uint32_t ttl = (static_cast<uint32_t>(payload[offset + 4]) << 24) |
+                       (static_cast<uint32_t>(payload[offset + 5]) << 16) |
+                       (static_cast<uint32_t>(payload[offset + 6]) << 8) |
+                       static_cast<uint32_t>(payload[offset + 7]);
+        uint16_t rdlength = (static_cast<uint16_t>(payload[offset + 8]) << 8) | payload[offset + 9];
+        offset += 10;
+        if (offset + rdlength > length) break;
+        if (rtype == 1 && rdlength == 4) { // A record
+            uint32_t ip = (static_cast<uint32_t>(payload[offset]) << 24) |
+                          (static_cast<uint32_t>(payload[offset + 1]) << 16) |
+                          (static_cast<uint32_t>(payload[offset + 2]) << 8) |
+                          static_cast<uint32_t>(payload[offset + 3]);
+            msg.a_records.push_back(ip);
+            if (first_ttl || ttl < msg.min_ttl) {
+                msg.min_ttl = ttl;
+                first_ttl = false;
+            }
+        }
+        offset += rdlength;
+    }
+
+    msg.valid = true;
+    return msg;
+}
+
 // ============================================================================
 // QUIC SNI Extractor (simplified)
 // ============================================================================
