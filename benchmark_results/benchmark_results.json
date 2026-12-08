@@ -1,0 +1,1012 @@
+{
+  "benchmarkFormatVersion": "1.0.0",
+  "project": "NetSentry",
+  "gitCommit": "b0a0ace",
+  "os": "Darwin",
+  "arch": "arm64",
+  "logicalProcessors": 10,
+  "seed": 42,
+  "warmupRuns": 1,
+  "measuredRuns": 5,
+  "results": [
+    {
+      "dataset": "mixed_10000",
+      "profile": "mixed",
+      "packets": 10000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.754033,
+        0.753383,
+        0.745592,
+        0.753914,
+        0.754305
+      ],
+      "median_s": 0.753914,
+      "min_s": 0.745592,
+      "max_s": 0.754305,
+      "packets_per_second": 13264.12,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        10000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_10000",
+      "profile": "mixed",
+      "packets": 10000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.746037,
+        0.752008,
+        0.754023,
+        0.811363,
+        0.756929
+      ],
+      "median_s": 0.754023,
+      "min_s": 0.746037,
+      "max_s": 0.811363,
+      "packets_per_second": 13262.19,
+      "speedup": 0.9999,
+      "efficiency": 0.4999,
+      "worker_counts": [
+        5200,
+        4800
+      ],
+      "imbalance_ratio": 1.04,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_10000",
+      "profile": "mixed",
+      "packets": 10000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.753563,
+        0.75224,
+        0.753802,
+        0.748374,
+        0.751429
+      ],
+      "median_s": 0.75224,
+      "min_s": 0.748374,
+      "max_s": 0.753802,
+      "packets_per_second": 13293.63,
+      "speedup": 1.0022,
+      "efficiency": 0.2506,
+      "worker_counts": [
+        2580,
+        2410,
+        2620,
+        2390
+      ],
+      "imbalance_ratio": 1.048,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_10000",
+      "profile": "mixed",
+      "packets": 10000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.751902,
+        0.750029,
+        0.747158,
+        0.742125,
+        0.748011
+      ],
+      "median_s": 0.748011,
+      "min_s": 0.742125,
+      "max_s": 0.751902,
+      "packets_per_second": 13368.78,
+      "speedup": 1.0079,
+      "efficiency": 0.126,
+      "worker_counts": [
+        1200,
+        1090,
+        1380,
+        1130,
+        1380,
+        1320,
+        1240,
+        1260
+      ],
+      "imbalance_ratio": 1.104,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_10000",
+      "profile": "high_flow",
+      "packets": 10000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.751959,
+        0.750484,
+        0.745413,
+        0.751966,
+        0.749645
+      ],
+      "median_s": 0.750484,
+      "min_s": 0.745413,
+      "max_s": 0.751966,
+      "packets_per_second": 13324.73,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        10000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_10000",
+      "profile": "high_flow",
+      "packets": 10000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.760208,
+        0.761259,
+        0.760751,
+        0.760087,
+        0.760996
+      ],
+      "median_s": 0.760751,
+      "min_s": 0.760087,
+      "max_s": 0.761259,
+      "packets_per_second": 13144.9,
+      "speedup": 0.9865,
+      "efficiency": 0.4933,
+      "worker_counts": [
+        4960,
+        5040
+      ],
+      "imbalance_ratio": 1.008,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_10000",
+      "profile": "high_flow",
+      "packets": 10000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.760591,
+        0.755392,
+        0.747139,
+        0.752106,
+        0.751442
+      ],
+      "median_s": 0.752106,
+      "min_s": 0.747139,
+      "max_s": 0.760591,
+      "packets_per_second": 13296.0,
+      "speedup": 0.9978,
+      "efficiency": 0.2495,
+      "worker_counts": [
+        2471,
+        2505,
+        2489,
+        2535
+      ],
+      "imbalance_ratio": 1.014,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_10000",
+      "profile": "high_flow",
+      "packets": 10000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.755375,
+        0.752854,
+        0.756334,
+        0.756776,
+        0.75655
+      ],
+      "median_s": 0.756334,
+      "min_s": 0.752854,
+      "max_s": 0.756776,
+      "packets_per_second": 13221.66,
+      "speedup": 0.9923,
+      "efficiency": 0.124,
+      "worker_counts": [
+        1213,
+        1283,
+        1218,
+        1268,
+        1258,
+        1222,
+        1271,
+        1267
+      ],
+      "imbalance_ratio": 1.0264,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_10000",
+      "profile": "heavy_flow",
+      "packets": 10000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.753204,
+        0.752985,
+        0.754564,
+        0.745677,
+        0.752265
+      ],
+      "median_s": 0.752985,
+      "min_s": 0.745677,
+      "max_s": 0.754564,
+      "packets_per_second": 13280.47,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        10000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_10000",
+      "profile": "heavy_flow",
+      "packets": 10000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.750828,
+        0.753365,
+        0.752649,
+        0.754009,
+        0.752447
+      ],
+      "median_s": 0.752649,
+      "min_s": 0.750828,
+      "max_s": 0.754009,
+      "packets_per_second": 13286.4,
+      "speedup": 1.0004,
+      "efficiency": 0.5002,
+      "worker_counts": [
+        10000,
+        0
+      ],
+      "imbalance_ratio": 2.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_10000",
+      "profile": "heavy_flow",
+      "packets": 10000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.750352,
+        0.757411,
+        0.747078,
+        0.753099,
+        0.740006
+      ],
+      "median_s": 0.750352,
+      "min_s": 0.740006,
+      "max_s": 0.757411,
+      "packets_per_second": 13327.07,
+      "speedup": 1.0035,
+      "efficiency": 0.2509,
+      "worker_counts": [
+        0,
+        0,
+        10000,
+        0
+      ],
+      "imbalance_ratio": 4.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_10000",
+      "profile": "heavy_flow",
+      "packets": 10000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.752213,
+        0.741294,
+        0.736928,
+        0.750404,
+        0.737032
+      ],
+      "median_s": 0.741294,
+      "min_s": 0.736928,
+      "max_s": 0.752213,
+      "packets_per_second": 13489.93,
+      "speedup": 1.0158,
+      "efficiency": 0.127,
+      "worker_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10000,
+        0
+      ],
+      "imbalance_ratio": 8.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_50000",
+      "profile": "mixed",
+      "packets": 50000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.816054,
+        0.824303,
+        0.82432,
+        0.828847,
+        0.828443
+      ],
+      "median_s": 0.82432,
+      "min_s": 0.816054,
+      "max_s": 0.828847,
+      "packets_per_second": 60656.06,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        50000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_50000",
+      "profile": "mixed",
+      "packets": 50000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.809398,
+        0.822238,
+        0.817688,
+        0.820704,
+        0.80463
+      ],
+      "median_s": 0.817688,
+      "min_s": 0.80463,
+      "max_s": 0.822238,
+      "packets_per_second": 61148.04,
+      "speedup": 1.0081,
+      "efficiency": 0.5041,
+      "worker_counts": [
+        26000,
+        24000
+      ],
+      "imbalance_ratio": 1.04,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_50000",
+      "profile": "mixed",
+      "packets": 50000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.809952,
+        0.808938,
+        0.808639,
+        0.811129,
+        0.817951
+      ],
+      "median_s": 0.809952,
+      "min_s": 0.808639,
+      "max_s": 0.817951,
+      "packets_per_second": 61732.08,
+      "speedup": 1.0177,
+      "efficiency": 0.2544,
+      "worker_counts": [
+        12900,
+        12050,
+        13100,
+        11950
+      ],
+      "imbalance_ratio": 1.048,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_50000",
+      "profile": "mixed",
+      "packets": 50000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.80727,
+        0.804375,
+        0.811306,
+        0.802657,
+        0.802562
+      ],
+      "median_s": 0.804375,
+      "min_s": 0.802562,
+      "max_s": 0.811306,
+      "packets_per_second": 62160.03,
+      "speedup": 1.0248,
+      "efficiency": 0.1281,
+      "worker_counts": [
+        6000,
+        5450,
+        6900,
+        5650,
+        6900,
+        6600,
+        6200,
+        6300
+      ],
+      "imbalance_ratio": 1.104,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_50000",
+      "profile": "high_flow",
+      "packets": 50000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.833138,
+        0.83108,
+        0.859783,
+        0.856656,
+        0.856578
+      ],
+      "median_s": 0.856578,
+      "min_s": 0.83108,
+      "max_s": 0.859783,
+      "packets_per_second": 58371.77,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        50000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_50000",
+      "profile": "high_flow",
+      "packets": 50000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.853151,
+        0.850922,
+        0.852598,
+        0.857412,
+        0.855422
+      ],
+      "median_s": 0.853151,
+      "min_s": 0.850922,
+      "max_s": 0.857412,
+      "packets_per_second": 58606.29,
+      "speedup": 1.004,
+      "efficiency": 0.502,
+      "worker_counts": [
+        24972,
+        25028
+      ],
+      "imbalance_ratio": 1.0011,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_50000",
+      "profile": "high_flow",
+      "packets": 50000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.852935,
+        0.851589,
+        0.85145,
+        0.847906,
+        0.843598
+      ],
+      "median_s": 0.85145,
+      "min_s": 0.843598,
+      "max_s": 0.852935,
+      "packets_per_second": 58723.33,
+      "speedup": 1.006,
+      "efficiency": 0.2515,
+      "worker_counts": [
+        12389,
+        12512,
+        12583,
+        12516
+      ],
+      "imbalance_ratio": 1.0066,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_50000",
+      "profile": "high_flow",
+      "packets": 50000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.83977,
+        0.833066,
+        0.847463,
+        0.845757,
+        0.845363
+      ],
+      "median_s": 0.845363,
+      "min_s": 0.833066,
+      "max_s": 0.847463,
+      "packets_per_second": 59146.2,
+      "speedup": 1.0133,
+      "efficiency": 0.1267,
+      "worker_counts": [
+        6163,
+        6371,
+        6219,
+        6200,
+        6226,
+        6141,
+        6364,
+        6316
+      ],
+      "imbalance_ratio": 1.0194,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_50000",
+      "profile": "heavy_flow",
+      "packets": 50000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.823075,
+        0.822623,
+        0.809677,
+        0.816392,
+        0.826118
+      ],
+      "median_s": 0.822623,
+      "min_s": 0.809677,
+      "max_s": 0.826118,
+      "packets_per_second": 60781.15,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        50000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_50000",
+      "profile": "heavy_flow",
+      "packets": 50000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.828234,
+        0.823337,
+        0.823771,
+        0.821387,
+        0.820953
+      ],
+      "median_s": 0.823337,
+      "min_s": 0.820953,
+      "max_s": 0.828234,
+      "packets_per_second": 60728.47,
+      "speedup": 0.9991,
+      "efficiency": 0.4996,
+      "worker_counts": [
+        50000,
+        0
+      ],
+      "imbalance_ratio": 2.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_50000",
+      "profile": "heavy_flow",
+      "packets": 50000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.822513,
+        0.826396,
+        0.818627,
+        0.823555,
+        0.823234
+      ],
+      "median_s": 0.823234,
+      "min_s": 0.818627,
+      "max_s": 0.826396,
+      "packets_per_second": 60736.05,
+      "speedup": 0.9993,
+      "efficiency": 0.2498,
+      "worker_counts": [
+        0,
+        0,
+        50000,
+        0
+      ],
+      "imbalance_ratio": 4.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_50000",
+      "profile": "heavy_flow",
+      "packets": 50000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.815045,
+        0.816863,
+        0.824193,
+        0.818772,
+        0.807933
+      ],
+      "median_s": 0.816863,
+      "min_s": 0.807933,
+      "max_s": 0.824193,
+      "packets_per_second": 61209.8,
+      "speedup": 1.0071,
+      "efficiency": 0.1259,
+      "worker_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        50000,
+        0
+      ],
+      "imbalance_ratio": 8.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_100000",
+      "profile": "mixed",
+      "packets": 100000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.894009,
+        0.918272,
+        0.90571,
+        0.909997,
+        0.904209
+      ],
+      "median_s": 0.90571,
+      "min_s": 0.894009,
+      "max_s": 0.918272,
+      "packets_per_second": 110410.57,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        100000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_100000",
+      "profile": "mixed",
+      "packets": 100000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.90322,
+        0.898641,
+        0.901036,
+        0.898766,
+        0.886756
+      ],
+      "median_s": 0.898766,
+      "min_s": 0.886756,
+      "max_s": 0.90322,
+      "packets_per_second": 111263.72,
+      "speedup": 1.0077,
+      "efficiency": 0.5039,
+      "worker_counts": [
+        52000,
+        48000
+      ],
+      "imbalance_ratio": 1.04,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_100000",
+      "profile": "mixed",
+      "packets": 100000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.887487,
+        0.889076,
+        0.889215,
+        0.885265,
+        0.88693
+      ],
+      "median_s": 0.887487,
+      "min_s": 0.885265,
+      "max_s": 0.889215,
+      "packets_per_second": 112677.71,
+      "speedup": 1.0205,
+      "efficiency": 0.2551,
+      "worker_counts": [
+        25800,
+        24100,
+        26200,
+        23900
+      ],
+      "imbalance_ratio": 1.048,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "mixed_100000",
+      "profile": "mixed",
+      "packets": 100000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.878682,
+        0.878894,
+        0.87667,
+        0.879955,
+        0.875459
+      ],
+      "median_s": 0.878682,
+      "min_s": 0.875459,
+      "max_s": 0.879955,
+      "packets_per_second": 113806.8,
+      "speedup": 1.0308,
+      "efficiency": 0.1288,
+      "worker_counts": [
+        12000,
+        10900,
+        13800,
+        11300,
+        13800,
+        13200,
+        12400,
+        12600
+      ],
+      "imbalance_ratio": 1.104,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_100000",
+      "profile": "high_flow",
+      "packets": 100000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.981026,
+        0.964165,
+        0.961759,
+        0.964882,
+        0.97529
+      ],
+      "median_s": 0.964882,
+      "min_s": 0.961759,
+      "max_s": 0.981026,
+      "packets_per_second": 103639.63,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        100000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_100000",
+      "profile": "high_flow",
+      "packets": 100000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.956788,
+        0.972606,
+        0.960511,
+        0.947666,
+        0.959827
+      ],
+      "median_s": 0.959827,
+      "min_s": 0.947666,
+      "max_s": 0.972606,
+      "packets_per_second": 104185.39,
+      "speedup": 1.0053,
+      "efficiency": 0.5026,
+      "worker_counts": [
+        50140,
+        49860
+      ],
+      "imbalance_ratio": 1.0028,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_100000",
+      "profile": "high_flow",
+      "packets": 100000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.956425,
+        0.948658,
+        0.949047,
+        0.946627,
+        0.947274
+      ],
+      "median_s": 0.948658,
+      "min_s": 0.946627,
+      "max_s": 0.956425,
+      "packets_per_second": 105412.12,
+      "speedup": 1.0171,
+      "efficiency": 0.2543,
+      "worker_counts": [
+        24951,
+        24888,
+        25189,
+        24972
+      ],
+      "imbalance_ratio": 1.0076,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "high_flow_100000",
+      "profile": "high_flow",
+      "packets": 100000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.943604,
+        0.941082,
+        0.939185,
+        0.940094,
+        0.941846
+      ],
+      "median_s": 0.941082,
+      "min_s": 0.939185,
+      "max_s": 0.943604,
+      "packets_per_second": 106260.67,
+      "speedup": 1.0253,
+      "efficiency": 0.1282,
+      "worker_counts": [
+        12537,
+        12598,
+        12494,
+        12422,
+        12414,
+        12290,
+        12695,
+        12550
+      ],
+      "imbalance_ratio": 1.0156,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_100000",
+      "profile": "heavy_flow",
+      "packets": 100000,
+      "workers": 1,
+      "runs": 5,
+      "durations_s": [
+        0.904875,
+        0.913052,
+        0.906088,
+        0.91288,
+        0.904758
+      ],
+      "median_s": 0.906088,
+      "min_s": 0.904758,
+      "max_s": 0.913052,
+      "packets_per_second": 110364.53,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "worker_counts": [
+        100000
+      ],
+      "imbalance_ratio": 1.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_100000",
+      "profile": "heavy_flow",
+      "packets": 100000,
+      "workers": 2,
+      "runs": 5,
+      "durations_s": [
+        0.915056,
+        0.900368,
+        0.909067,
+        0.905421,
+        0.907725
+      ],
+      "median_s": 0.907725,
+      "min_s": 0.900368,
+      "max_s": 0.915056,
+      "packets_per_second": 110165.53,
+      "speedup": 0.9982,
+      "efficiency": 0.4991,
+      "worker_counts": [
+        100000,
+        0
+      ],
+      "imbalance_ratio": 2.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_100000",
+      "profile": "heavy_flow",
+      "packets": 100000,
+      "workers": 4,
+      "runs": 5,
+      "durations_s": [
+        0.90352,
+        0.904741,
+        0.906862,
+        0.905629,
+        0.903046
+      ],
+      "median_s": 0.904741,
+      "min_s": 0.903046,
+      "max_s": 0.906862,
+      "packets_per_second": 110528.82,
+      "speedup": 1.0015,
+      "efficiency": 0.2504,
+      "worker_counts": [
+        0,
+        0,
+        100000,
+        0
+      ],
+      "imbalance_ratio": 4.0,
+      "deterministic_json_match": true
+    },
+    {
+      "dataset": "heavy_flow_100000",
+      "profile": "heavy_flow",
+      "packets": 100000,
+      "workers": 8,
+      "runs": 5,
+      "durations_s": [
+        0.905791,
+        0.897459,
+        0.905763,
+        0.893446,
+        0.90174
+      ],
+      "median_s": 0.90174,
+      "min_s": 0.893446,
+      "max_s": 0.905791,
+      "packets_per_second": 110896.69,
+      "speedup": 1.0048,
+      "efficiency": 0.1256,
+      "worker_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100000,
+        0
+      ],
+      "imbalance_ratio": 8.0,
+      "deterministic_json_match": true
+    }
+  ]
+}
