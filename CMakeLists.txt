@@ -31,6 +31,7 @@ add_executable(dpi_engine
     src/packet_parser.cpp
     src/detection_config.cpp
     src/detection_engine.cpp
+    src/json_exporter.cpp
 )
 target_link_libraries(dpi_engine PRIVATE Threads::Threads)
 
@@ -49,6 +50,7 @@ add_executable(test_phase1
     src/packet_parser.cpp
     src/detection_config.cpp
     src/detection_engine.cpp
+    src/json_exporter.cpp
 )
 target_link_libraries(test_phase1 PRIVATE Threads::Threads)
 target_compile_definitions(test_phase1 PRIVATE TEST_PCAP_PATH="${CMAKE_SOURCE_DIR}/test_dpi.pcap")
@@ -66,6 +68,7 @@ add_executable(test_detection_config_and_time
     tests/cpp/test_detection_config_and_time.cpp
     src/detection_config.cpp
     src/detection_engine.cpp
+    src/json_exporter.cpp
 )
 add_test(NAME detection_config_and_time_tests COMMAND test_detection_config_and_time)
 
@@ -82,6 +85,7 @@ add_executable(test_detection_integration
     src/packet_parser.cpp
     src/detection_config.cpp
     src/detection_engine.cpp
+    src/json_exporter.cpp
 )
 target_link_libraries(test_detection_integration PRIVATE Threads::Threads)
 target_compile_definitions(test_detection_integration PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
@@ -100,7 +104,15 @@ add_executable(test_phase2_targeted
     src/packet_parser.cpp
     src/detection_config.cpp
     src/detection_engine.cpp
+    src/json_exporter.cpp
 )
 target_link_libraries(test_phase2_targeted PRIVATE Threads::Threads)
 target_compile_definitions(test_phase2_targeted PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
 add_test(NAME phase2_targeted_tests COMMAND test_phase2_targeted)
+
+add_executable(test_json_exporter
+    tests/cpp/test_json_exporter.cpp
+    src/json_exporter.cpp
+    src/detection_config.cpp
+)
+add_test(NAME json_exporter_tests COMMAND test_json_exporter)

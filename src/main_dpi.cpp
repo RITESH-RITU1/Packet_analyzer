@@ -3,6 +3,7 @@
 #include <sstream>
 #include <vector>
 #include "dpi_engine.h"
+#include "json_exporter.h"
 
 using namespace DPI;
 
@@ -90,6 +91,7 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> block_apps;
     std::vector<std::string> block_domains;
     std::string rules_file;
+    std::string json_out_file;
     
     for (int i = 3; i < argc; i++) {
         std::string arg = argv[i];
@@ -102,6 +104,8 @@ int main(int argc, char* argv[]) {
             block_domains.push_back(argv[++i]);
         } else if (arg == "--rules" && i + 1 < argc) {
             rules_file = argv[++i];
+        } else if (arg == "--json-out" && i + 1 < argc) {
+            json_out_file = argv[++i];
         } else if (arg == "--config" && i + 1 < argc) {
             std::vector<std::string> cfg_warnings;
             std::string cfg_err;
@@ -155,6 +159,26 @@ int main(int argc, char* argv[]) {
     if (!engine.processFile(input_file, output_file)) {
         std::cerr << "Failed to process file\n";
         return 1;
+    }
+
+    if (!json_out_file.empty()) {
+        NetSentry::JsonExportInput j_in;
+        j_in.input_file = input_file;
+        const auto& st = engine.getStats();
+        j_in.total_packets = st.total_packets.load();
+        j_in.total_bytes = st.total_bytes.load();
+        j_in.tcp_packets = st.tcp_packets.load();
+        j_in.udp_packets = st.udp_packets.load();
+        j_in.forwarded_packets = st.forwarded_packets.load();
+        j_in.dropped_packets = st.dropped_packets.load();
+        j_in.config = config.detection_config;
+        j_in.detection = engine.getDetectionSummary();
+        std::string j_err;
+        if (!NetSentry::JsonExporter::writeAtomic(json_out_file, j_in, j_err)) {
+            std::cerr << "Error writing JSON report: " << j_err << "\n";
+            return 1;
+        }
+        std::cout << "JSON report written to: " << json_out_file << "\n";
     }
     
     std::cout << "\nProcessing complete!\n";
