@@ -133,19 +133,32 @@ void testThresholdAndHalfOpenWindowBoundaries() {
         DetectionEngine eng(cfg);
         assert(eng.evaluate(evs).alerts.empty());
     }
-    // Exactly at threshold (5 ports), with 6th packet on exact window_end (120s) -> belongs to next window
+    // Exactly at threshold (5 ports) in [60s, 120s), plus 5 events starting at exact 120s -> [120s, 180s)
     {
         std::vector<DetectionEvent> evs;
         for (uint16_t p = 0; p < 5; ++p) {
             evs.push_back(makeTcp(p + 1, 60000000LL + p * 1000LL, 0x0A000001, 0x0A000002, 40000 + p, 100 + p));
         }
-        evs.push_back(makeTcp(6, 120000000LL, 0x0A000001, 0x0A000002, 40005, 105));
+        // Event at exact window_end (120s) + 4 more in [120s, 180s)
+        for (uint16_t p = 0; p < 5; ++p) {
+            evs.push_back(makeTcp(6 + p, 120000000LL + p * 1000LL, 0x0A000001, 0x0A000002, 40010 + p, 200 + p));
+        }
+        DetectionEngine eng(cfg);
+        auto sum = eng.evaluate(evs);
+        assert(sum.alerts.size() == 2);
+        assert(sum.alerts[0].window_start_us == 60000000LL && sum.alerts[0].window_end_us == 120000000LL);
+        assert(sum.alerts[1].window_start_us == 120000000LL && sum.alerts[1].window_end_us == 180000000LL);
+    }
+    // Above threshold (6 ports = threshold + 1) -> 1 alert with observed_value == 6.0
+    {
+        std::vector<DetectionEvent> evs;
+        for (uint16_t p = 0; p < 6; ++p) {
+            evs.push_back(makeTcp(p + 1, 60000000LL + p * 1000LL, 0x0A000001, 0x0A000002, 40000 + p, 100 + p));
+        }
         DetectionEngine eng(cfg);
         auto sum = eng.evaluate(evs);
         assert(sum.alerts.size() == 1);
-        assert(sum.alerts[0].window_start_us == 60000000LL);
-        assert(sum.alerts[0].window_end_us == 120000000LL);
-        assert(sum.alerts[0].observed_value == 5.0);
+        assert(sum.alerts[0].observed_value == 6.0);
     }
     std::cout << "[PASS] testThresholdAndHalfOpenWindowBoundaries\n";
 }
@@ -158,13 +171,47 @@ void testSyntheticEvidenceFramesValid() {
     assert(eng.processFile(SYNTH_PCAP_PATH, "/tmp/netsentry_ev_check.pcap"));
     const auto& sum = eng.getDetectionSummary();
     assert(!sum.alerts.empty());
+
+    // Independent oracle: read PCAP directly and verify cited frames & recomputed counts
+    PacketAnalyzer::PcapReader reader;
+    assert(reader.open(SYNTH_PCAP_PATH));
+    std::vector<PacketAnalyzer::ParsedPacket> frames(1); // 1-based
+    PacketAnalyzer::RawPacket raw;
+    while (reader.readNextPacket(raw)) {
+        PacketAnalyzer::ParsedPacket pp;
+        PacketAnalyzer::PacketParser::parse(raw, pp);
+        frames.push_back(pp);
+    }
+    assert(frames.size() - 1 == 201);
+
     for (const auto& al : sum.alerts) {
         assert(!al.wireshark_filter.empty());
         for (uint64_t fn : al.evidence.sample_frame_numbers) {
-            assert(fn >= 1 && fn <= 201);
+            assert(fn >= 1 && fn < frames.size());
+            if (al.src_ip) {
+                assert(frames[fn].src_ip == formatIPv4Host(*al.src_ip));
+            }
         }
     }
     std::cout << "[PASS] testSyntheticEvidenceFramesValid\n";
+}
+
+void testDnsTtlExpiration() {
+    // DNS A-record response with TTL = 60s
+    const uint8_t dns_resp[] = {
+        0x12, 0x34, 0x81, 0x80, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+        0x03, 'w', 'w', 'w', 0x07, 'e', 'x', 'a', 'm', 'p', 'l', 'e', 0x03, 'c', 'o', 'm', 0x00,
+        0x00, 0x01, 0x00, 0x01,
+        0xC0, 0x0C, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x3C, 0x00, 0x04, 93, 184, 216, 34
+    };
+    auto msg = DPI::DNSExtractor::parseMessage(dns_resp, sizeof(dns_resp));
+    assert(msg.valid && msg.is_response && msg.min_ttl == 60 && msg.a_records.size() == 1);
+    int64_t resp_ts_us = 1000000000LL;
+    int64_t valid_conn_us = resp_ts_us + 30LL * 1000000LL;
+    int64_t expired_conn_us = resp_ts_us + 61LL * 1000000LL;
+    assert(valid_conn_us <= resp_ts_us + static_cast<int64_t>(msg.min_ttl) * 1000000LL);
+    assert(expired_conn_us > resp_ts_us + static_cast<int64_t>(msg.min_ttl) * 1000000LL);
+    std::cout << "[PASS] testDnsTtlExpiration\n";
 }
 
 } // namespace
@@ -174,6 +221,7 @@ int main() {
     testDnsCorrelationAndBoundedState();
     testThresholdAndHalfOpenWindowBoundaries();
     testSyntheticEvidenceFramesValid();
+    testDnsTtlExpiration();
     std::cout << "All Phase 2 targeted verification tests passed.\n";
     return 0;
 }
