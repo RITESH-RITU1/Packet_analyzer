@@ -86,3 +86,21 @@ add_executable(test_detection_integration
 target_link_libraries(test_detection_integration PRIVATE Threads::Threads)
 target_compile_definitions(test_detection_integration PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
 add_test(NAME detection_integration_tests COMMAND test_detection_integration)
+
+add_executable(test_phase2_targeted
+    tests/cpp/test_phase2_targeted.cpp
+    src/dpi_engine.cpp
+    src/load_balancer.cpp
+    src/fast_path.cpp
+    src/connection_tracker.cpp
+    src/rule_manager.cpp
+    src/sni_extractor.cpp
+    src/types.cpp
+    src/pcap_reader.cpp
+    src/packet_parser.cpp
+    src/detection_config.cpp
+    src/detection_engine.cpp
+)
+target_link_libraries(test_phase2_targeted PRIVATE Threads::Threads)
+target_compile_definitions(test_phase2_targeted PRIVATE SYNTH_PCAP_PATH="${CMAKE_SOURCE_DIR}/tests/fixtures/generated/netsentry_synthetic.pcap")
+add_test(NAME phase2_targeted_tests COMMAND test_phase2_targeted)
