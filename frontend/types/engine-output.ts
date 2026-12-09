@@ -1,6 +1,9 @@
 // Generated from schema/engine-output.schema.json. Do not edit manually.
 import { z } from "zod";
 
+export const U64StringSchema = z.string().regex(/^(0|[1-9][0-9]*)$/).max(20);
+export const Hex64Schema = z.string().regex(/^[0-9a-f]{16}$/);
+
 export const RuleStatusSchema = z.enum(["EVALUATED", "INSUFFICIENT_DATA", "DISABLED", "UNAVAILABLE"]);
 export const SeveritySchema = z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]);
 
@@ -32,6 +35,7 @@ export const DetectionAlertSchema = z.object({
   allowlistEntry: z.string().nullable(),
   detectionSource: z.string(),
   evidence: AlertEvidenceSchema,
+  attack: z.record(z.any()).nullable().optional(),
 });
 
 export const NetSentryEngineOutputSchema = z.object({
@@ -81,6 +85,10 @@ export const NetSentryEngineOutputSchema = z.object({
   alerts: z.array(DetectionAlertSchema),
   errors: z.array(z.string()),
   unsupportedFeatures: z.array(z.string()),
+  captureContext: z.record(z.any()).nullable().optional(),
+  topTalkers: z.record(z.any()).nullable().optional(),
+  accuracySummary: z.record(z.any()).nullable().optional(),
+  attackFramework: z.record(z.any()).nullable().optional(),
 });
 
 export type NetSentryEngineOutput = z.infer<typeof NetSentryEngineOutputSchema>;

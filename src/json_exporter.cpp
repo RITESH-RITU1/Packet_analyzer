@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
+#include <map>
 #include <sstream>
 
 namespace NetSentry {
@@ -86,10 +87,50 @@ std::string JsonExporter::serialize(const JsonExportInput& d) {
     o << "    \"other\": " << other << "\n";
     o << "  },\n";
 
-    o << "  \"flows\": [],\n";
-    o << "  \"flowsTruncated\": null,\n";
-    o << "  \"applications\": [],\n";
-    o << "  \"timeSeries\": [],\n";
+    o << "  \"flows\": [\n";
+    for (size_t i = 0; i < d.detection.flows.size(); ++i) {
+        const auto& fl = d.detection.flows[i];
+        o << "    {\n";
+        o << "      \"flowId\": " << fl.flow_id << ",\n";
+        o << "      \"srcIp\": \"" << formatIPv4Host(fl.src_ip) << "\",\n";
+        o << "      \"dstIp\": \"" << formatIPv4Host(fl.dst_ip) << "\",\n";
+        o << "      \"srcPort\": " << fl.src_port << ",\n";
+        o << "      \"dstPort\": " << fl.dst_port << ",\n";
+        o << "      \"protocol\": " << static_cast<int>(fl.protocol) << ",\n";
+        o << "      \"packets\": " << fl.packets << ",\n";
+        o << "      \"bytes\": " << fl.bytes << ",\n";
+        o << "      \"bytesUp\": null,\n";
+        o << "      \"bytesDown\": null,\n";
+        o << "      \"application\": \"" << escapeJsonString(fl.application) << "\",\n";
+        o << "      \"domain\": null\n";
+        o << "    }" << (i + 1 < d.detection.flows.size() ? "," : "") << "\n";
+    }
+    o << "  ],\n";
+    o << "  \"flowsTruncated\": " << (d.detection.flows_truncated ? "true" : "false") << ",\n";
+
+    std::map<std::string, uint64_t> app_counts;
+    for (const auto& fl : d.detection.flows) {
+        app_counts[fl.application]++;
+    }
+    o << "  \"applications\": [\n";
+    {
+        size_t idx = 0;
+        for (const auto& [name, cnt] : app_counts) {
+            o << "    {\"name\": \"" << escapeJsonString(name) << "\", \"count\": " << cnt << "}"
+              << (++idx < app_counts.size() ? "," : "") << "\n";
+        }
+    }
+    o << "  ],\n";
+
+    o << "  \"timeSeries\": [\n";
+    for (size_t i = 0; i < d.detection.time_series.size(); ++i) {
+        const auto& tp = d.detection.time_series[i];
+        o << "    {\"bucketStartUs\": " << tp.bucket_start_us
+          << ", \"packets\": " << tp.packets
+          << ", \"bytes\": " << tp.bytes << "}"
+          << (i + 1 < d.detection.time_series.size() ? "," : "") << "\n";
+    }
+    o << "  ],\n";
 
     // ruleResults
     o << "  \"ruleResults\": [\n";

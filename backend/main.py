@@ -4,7 +4,9 @@ from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+import csv
+import io
 
 from backend import config, database
 from backend.schemas.engine_output import NetSentryEngineOutput
@@ -159,6 +161,112 @@ def download_report(analysis_id: str) -> FileResponse:
         path=str(report_path),
         media_type="application/json",
         filename=f"netsentry_{analysis_id}.json",
+    )
+
+
+def _sanitize_csv_text(val: Any) -> str:
+    s = "" if val is None else str(val)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+@app.get("/api/analyses/{analysis_id}/flows")
+def get_flows(
+    analysis_id: str,
+    application: Optional[str] = Query(None),
+    protocol: Optional[int] = Query(None),
+    search: Optional[str] = Query(None),
+    sort: str = Query("bytes"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=200),
+) -> Dict[str, Any]:
+    report = _load_report(analysis_id)
+    flows = report.flows
+    if application:
+        flows = [f for f in flows if f.application.lower() == application.lower()]
+    if protocol is not None:
+        flows = [f for f in flows if f.protocol == protocol]
+    if search:
+        q = search.lower()
+        flows = [f for f in flows if q in f.srcIp.lower() or q in f.dstIp.lower() or q in f.application.lower()]
+    if sort == "packets":
+        flows = sorted(flows, key=lambda f: (-f.packets, f.flowId))
+    elif sort == "flowId":
+        flows = sorted(flows, key=lambda f: f.flowId)
+    else:
+        flows = sorted(flows, key=lambda f: (-f.bytes, f.flowId))
+    total = len(flows)
+    start = (page - 1) * page_size
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "flowsTruncated": report.flowsTruncated,
+        "items": [f.model_dump() for f in flows[start : start + page_size]],
+    }
+
+
+@app.get("/api/analyses/{analysis_id}/timeseries")
+def get_timeseries(analysis_id: str) -> Dict[str, Any]:
+    report = _load_report(analysis_id)
+    return {"items": [t.model_dump() for t in report.timeSeries]}
+
+
+@app.get("/api/analyses/{analysis_id}/applications")
+def get_applications(analysis_id: str) -> Dict[str, Any]:
+    report = _load_report(analysis_id)
+    return {"items": [a.model_dump() for a in report.applications]}
+
+
+@app.get("/api/analyses/{analysis_id}/flows/export.csv")
+def export_flows_csv(analysis_id: str) -> StreamingResponse:
+    report = _load_report(analysis_id)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["flowId", "srcIp", "dstIp", "srcPort", "dstPort", "protocol", "packets", "bytes", "application"])
+    for f in report.flows:
+        writer.writerow([
+            f.flowId,
+            _sanitize_csv_text(f.srcIp),
+            _sanitize_csv_text(f.dstIp),
+            f.srcPort,
+            f.dstPort,
+            f.protocol,
+            f.packets,
+            f.bytes,
+            _sanitize_csv_text(f.application),
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="netsentry_{analysis_id}_flows.csv"'},
+    )
+
+
+@app.get("/api/analyses/{analysis_id}/alerts/export.csv")
+def export_alerts_csv(analysis_id: str) -> StreamingResponse:
+    report = _load_report(analysis_id)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["alertId", "type", "severity", "srcIp", "dstIp", "observedValue", "threshold", "explanation"])
+    for a in report.alerts:
+        writer.writerow([
+            _sanitize_csv_text(a.alertId),
+            _sanitize_csv_text(a.type),
+            _sanitize_csv_text(a.severity),
+            _sanitize_csv_text(a.srcIp or ""),
+            _sanitize_csv_text(a.dstIp or ""),
+            a.observedValue,
+            a.threshold,
+            _sanitize_csv_text(a.explanation),
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="netsentry_{analysis_id}_alerts.csv"'},
     )
 
 

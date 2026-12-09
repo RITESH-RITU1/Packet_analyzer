@@ -1,0 +1,51 @@
+{
+  "attack_framework": {
+    "name": "MITRE ATT&CK",
+    "domain": "enterprise",
+    "version": "16.1"
+  },
+  "mappings": {
+    "PORT_SCAN": {
+      "technique_id": "T1046",
+      "technique_name": "Network Service Discovery",
+      "tactics": ["discovery"],
+      "source_url": "https://attack.mitre.org/techniques/T1046/",
+      "confidence": "medium",
+      "rationale": "Multiple destination ports or hosts probed from a single source within a short window.",
+      "limitations": "Authorised vulnerability scanners, monitoring tools, and service discovery can produce identical patterns.",
+      "retrieved_on": "2026-12-09"
+    },
+    "DNS_ANOMALY": {
+      "technique_id": "T1071.004",
+      "technique_name": "Application Layer Protocol: DNS",
+      "tactics": ["command-and-control"],
+      "source_url": "https://attack.mitre.org/techniques/T1071/004/",
+      "confidence": "low",
+      "rationale": "High-entropy labels, excessive query volume, or elevated NXDOMAIN ratio.",
+      "limitations": "CDNs, anti-spam DNSBLs, and misconfigured resolvers can also generate high-entropy or NXDOMAIN traffic.",
+      "retrieved_on": "2026-12-09"
+    },
+    "BEACONING": {
+      "technique_id": "T1071",
+      "technique_name": "Application Layer Protocol",
+      "tactics": ["command-and-control"],
+      "source_url": "https://attack.mitre.org/techniques/T1071/",
+      "confidence": "low",
+      "rationale": "Repeated periodic connections with low coefficient of variation.",
+      "limitations": "NTP, software update checks, and health-check keep-alives exhibit identical periodicity.",
+      "retrieved_on": "2026-12-09"
+    },
+    "UNUSUAL_OUTBOUND": {
+      "technique_id": "T1041",
+      "technique_name": "Exfiltration Over C2 Channel",
+      "tactics": ["exfiltration"],
+      "source_url": "https://attack.mitre.org/techniques/T1041/",
+      "confidence": "low",
+      "rationale": "Sustained high-volume outbound transfer from internal CIDR to external destination.",
+      "limitations": "Legitimate cloud backups, media uploads, and CI/CD artifact pushes can exceed static byte thresholds.",
+      "retrieved_on": "2026-12-09"
+    },
+    "TRAFFIC_SPIKE": null,
+    "CONNECTION_BURST": null
+  }
+}

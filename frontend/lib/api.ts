@@ -67,3 +67,19 @@ export async function deleteAnalysis(id: string): Promise<void> {
 export function getDownloadUrl(id: string): string {
   return `${API_BASE}/api/analyses/${id}/download`;
 }
+
+export function getFlowsCsvUrl(id: string): string {
+  return `${API_BASE}/api/analyses/${id}/flows/export.csv`;
+}
+
+export function getAlertsCsvUrl(id: string): string {
+  return `${API_BASE}/api/analyses/${id}/alerts/export.csv`;
+}
+
+export async function analyzeSampleCapture(workers = 4): Promise<AnalysisSummary> {
+  const res = await fetch("/sample/sample-capture.pcap");
+  if (!res.ok) throw new Error("Bundled sample capture not available");
+  const blob = await res.blob();
+  const file = new File([blob], "sample-capture.pcap", { type: "application/octet-stream" });
+  return uploadPcap(file, workers);
+}

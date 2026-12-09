@@ -28,10 +28,13 @@ import {
   YAxis,
 } from "recharts";
 import {
+  analyzeSampleCapture,
   deleteAnalysis,
   fetchHealth,
+  getAlertsCsvUrl,
   getAnalysis,
   getDownloadUrl,
+  getFlowsCsvUrl,
   getReport,
   listAnalyses,
   uploadPcap,
@@ -40,7 +43,7 @@ import {
 } from "@/lib/api";
 import type { NetSentryEngineOutput } from "@/types/engine-output";
 
-type Tab = "overview" | "upload" | "analyses" | "alerts" | "settings" | "about";
+type Tab = "overview" | "flows" | "upload" | "analyses" | "alerts" | "methodology" | "settings" | "about";
 type AlertItem = NetSentryEngineOutput["alerts"][number];
 
 const SEV_COLORS: Record<string, string> = {
@@ -177,9 +180,11 @@ export default function NetSentryApp() {
 
   const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "overview", label: "Overview", icon: <Activity className="w-4 h-4" /> },
+    { id: "flows", label: "Flows", icon: <Activity className="w-4 h-4" /> },
     { id: "upload", label: "Upload PCAP", icon: <FileUp className="w-4 h-4" /> },
     { id: "analyses", label: "Analyses", icon: <History className="w-4 h-4" /> },
     { id: "alerts", label: "Alerts", icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: "methodology", label: "Methodology", icon: <Info className="w-4 h-4" /> },
     { id: "settings", label: "Settings", icon: <Settings className="w-4 h-4" /> },
     { id: "about", label: "About NetSentry", icon: <Info className="w-4 h-4" /> },
   ];
@@ -247,13 +252,27 @@ export default function NetSentryApp() {
             </div>
 
             {!report ? (
-              <div className="p-10 rounded-xl border border-slate-800 bg-[#0f172a] text-center">
+              <div className="p-10 rounded-xl border border-slate-800 bg-[#0f172a] text-center space-x-3">
                 <p className="text-slate-300 mb-4">No completed analysis selected.</p>
                 <button
                   onClick={() => setTab("upload")}
                   className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-sm font-medium"
                 >
                   Upload PCAP
+                </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      const job = await analyzeSampleCapture(4);
+                      setActiveJob(job);
+                      await refreshAll();
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : "Sample failed");
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium"
+                >
+                  Analyze sample capture (Bundled synthetic sample)
                 </button>
               </div>
             ) : (
@@ -313,12 +332,74 @@ export default function NetSentryApp() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-800 bg-[#0f172a] text-xs text-slate-400">
-                  Flow-level tables, application breakdown, and time-series charts are{" "}
-                  <span className="text-slate-200 font-medium">not yet available</span> (engine placeholder arrays are empty in Phase 3/5).
+                <div className="p-4 rounded-xl border border-slate-800 bg-[#0f172a] text-xs text-slate-400 flex flex-wrap justify-between gap-2">
+                  <span>
+                    <strong className="text-slate-200">Capture visibility:</strong> Capture point unknown (classic PCAP does not record interface).
+                  </span>
+                  <span>
+                    Flows: <strong className="text-emerald-400">{report.flows.length}</strong> | Applications: <strong className="text-emerald-400">{report.applications.length}</strong> | Time buckets: <strong className="text-emerald-400">{report.timeSeries.length}</strong>
+                  </span>
                 </div>
               </>
             )}
+          </div>
+        )}
+
+        {tab === "flows" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-semibold">Observed Flows ({report?.flows.length ?? 0})</h1>
+              {selectedId && (
+                <a
+                  href={getFlowsCsvUrl(selectedId)}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm border border-slate-700"
+                >
+                  <Download className="w-4 h-4" /> Export Flows CSV
+                </a>
+              )}
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-900/80 text-slate-400 text-xs uppercase">
+                  <tr>
+                    <th className="px-4 py-3">Flow ID</th>
+                    <th className="px-4 py-3">Source</th>
+                    <th className="px-4 py-3">Destination</th>
+                    <th className="px-4 py-3">Proto</th>
+                    <th className="px-4 py-3">Packets</th>
+                    <th className="px-4 py-3">Bytes</th>
+                    <th className="px-4 py-3">App (heuristic)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {(report?.flows ?? []).slice(0, 100).map((f) => (
+                    <tr key={f.flowId} className="hover:bg-slate-800/40">
+                      <td className="px-4 py-2 font-mono text-xs">{f.flowId}</td>
+                      <td className="px-4 py-2 font-mono text-xs">{f.srcIp}:{f.srcPort}</td>
+                      <td className="px-4 py-2 font-mono text-xs">{f.dstIp}:{f.dstPort}</td>
+                      <td className="px-4 py-2 font-mono text-xs">{f.protocol === 6 ? "TCP" : f.protocol === 17 ? "UDP" : f.protocol}</td>
+                      <td className="px-4 py-2">{f.packets}</td>
+                      <td className="px-4 py-2">{f.bytes}</td>
+                      <td className="px-4 py-2">{f.application}</td>
+                    </tr>
+                  ))}
+                  {(!report || report.flows.length === 0) && (
+                    <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-500">No flows in selected analysis.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {tab === "methodology" && (
+          <div className="max-w-2xl space-y-4">
+            <h1 className="text-2xl font-semibold">How NetSentry Measures</h1>
+            <div className="p-5 rounded-xl border border-slate-800 bg-[#0f172a] text-sm text-slate-300 space-y-3">
+              <p><strong>Bytes:</strong> Captured bytes (`incl_len`) and original bytes (`orig_len`) are tracked separately; Ethernet FCS inclusion is unknown.</p>
+              <p><strong>Classification:</strong> Transport counts use `header_parse`; application labels use `port_heuristic`.</p>
+              <p><strong>Capture Visibility:</strong> Classic PCAP files do not record whether the capture was taken on a physical or virtual/tunnel interface.</p>
+            </div>
           </div>
         )}
 

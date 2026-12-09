@@ -150,9 +150,30 @@ struct RuleResult {
     size_t alerts_generated = 0;
 };
 
+struct FlowSummary {
+    uint64_t flow_id = 0;
+    uint32_t src_ip = 0;
+    uint32_t dst_ip = 0;
+    uint16_t src_port = 0;
+    uint16_t dst_port = 0;
+    uint8_t protocol = 0;
+    uint64_t packets = 0;
+    uint64_t bytes = 0;
+    std::string application;
+};
+
+struct TimeSeriesPoint {
+    int64_t bucket_start_us = 0;
+    uint64_t packets = 0;
+    uint64_t bytes = 0;
+};
+
 struct DetectionSummary {
     std::vector<RuleResult> rule_results;
     std::vector<DetectionAlert> alerts;
+    std::vector<FlowSummary> flows;
+    std::vector<TimeSeriesPoint> time_series;
+    bool flows_truncated = false;
     size_t late_events = 0;
     size_t evicted_events = 0;
     size_t truncated_alerts = 0;

@@ -1,8 +1,11 @@
 """Generated from schema/engine-output.schema.json. Do not edit manually."""
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
+
+U64String = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]*)$", max_length=20)]
+Hex64 = Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")]
 
 
 class ConfigUsed(BaseModel):
@@ -110,6 +113,7 @@ class DetectionAlertModel(BaseModel):
     allowlistEntry: Optional[str] = None
     detectionSource: str
     evidence: AlertEvidence
+    attack: Optional[Dict[str, Any]] = None
 
 
 class NetSentryEngineOutput(BaseModel):
@@ -129,3 +133,7 @@ class NetSentryEngineOutput(BaseModel):
     alerts: List[DetectionAlertModel]
     errors: List[str]
     unsupportedFeatures: List[str]
+    captureContext: Optional[Dict[str, Any]] = None
+    topTalkers: Optional[Dict[str, Any]] = None
+    accuracySummary: Optional[Dict[str, Any]] = None
+    attackFramework: Optional[Dict[str, Any]] = None

@@ -883,6 +883,65 @@ DetectionSummary DetectionEngine::finalize() {
         summary.alerts.push_back(std::move(al));
     }
 
+    // Build deterministic flow summaries and timeSeries buckets from merged events
+    auto portHeuristic = [](uint16_t sp, uint16_t dp, uint8_t proto) -> std::string {
+        uint16_t p = (dp < sp && dp > 0) ? dp : sp;
+        if (dp == 53 || sp == 53) return "DNS";
+        if (dp == 443 || sp == 443) return "HTTPS";
+        if (dp == 80 || sp == 80) return "HTTP";
+        if (dp == 22 || sp == 22) return "SSH";
+        if (dp == 123 || sp == 123) return "NTP";
+        if (dp == 51820 || sp == 51820) return "WireGuard";
+        if (proto == 6) return "TCP";
+        if (proto == 17) return "UDP";
+        return "Other";
+    };
+
+    std::map<uint64_t, FlowSummary> flow_summaries;
+    const int64_t ts_bucket_us = std::max<int64_t>(1, config_.traffic_spike_bucket_seconds) * 1000000LL;
+    std::map<int64_t, TimeSeriesPoint> ts_map;
+
+    for (const auto& ev : local_events) {
+        auto it = flow_summaries.find(ev.flow_id);
+        if (it == flow_summaries.end()) {
+            FlowSummary fs;
+            fs.flow_id = ev.flow_id;
+            fs.src_ip = ev.src_ip;
+            fs.dst_ip = ev.dst_ip;
+            fs.src_port = ev.src_port;
+            fs.dst_port = ev.dst_port;
+            fs.protocol = ev.protocol;
+            fs.packets = 1;
+            fs.bytes = ev.packet_bytes;
+            fs.application = portHeuristic(ev.src_port, ev.dst_port, ev.protocol);
+            flow_summaries.emplace(ev.flow_id, std::move(fs));
+        } else {
+            it->second.packets++;
+            it->second.bytes += ev.packet_bytes;
+        }
+
+        int64_t bstart = alignWindowStart(ev.timestamp_us, ts_bucket_us);
+        auto& tp = ts_map[bstart];
+        tp.bucket_start_us = bstart;
+        tp.packets++;
+        tp.bytes += ev.packet_bytes;
+    }
+
+    constexpr size_t kMaxReportFlows = 100000;
+    for (auto& [fid, fs] : flow_summaries) {
+        if (summary.flows.size() >= kMaxReportFlows) {
+            summary.flows_truncated = true;
+            break;
+        }
+        summary.flows.push_back(std::move(fs));
+    }
+
+    constexpr size_t kMaxBuckets = 240;
+    for (auto& [bs, tp] : ts_map) {
+        if (summary.time_series.size() >= kMaxBuckets) break;
+        summary.time_series.push_back(tp);
+    }
+
     return summary;
 }
 
